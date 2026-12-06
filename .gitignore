@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Pipeline scratch + caches
+work/
+.cache/
+
+# Harbor run output
+runs/
