@@ -60,13 +60,21 @@ def _git_grep_upstream(keyword: str) -> list[str]:
 
 
 def _new_identifiers(idea: dict[str, Any]) -> list[str]:
-    """New public names from the API change (flags, functions, params)."""
+    """New public names from the API change (CLI flags and new functions).
+
+    Only ``--flags`` and ``def name`` are decisive signals; loose ``name =``
+    patterns match type annotations like ``bool = False`` and cause false
+    "exists upstream" drops, so they are deliberately excluded.
+    """
     text = idea.get("public_api_change", "")
     flags = re.findall(r"--[a-z0-9][a-z0-9-]+", text)
-    defs = re.findall(r"def\s+([a-z_][a-z0-9_]*)", text)
-    names = re.findall(r"\b([a-z][a-z0-9_]{3,})\s*=", text)
+    defs = [
+        d
+        for d in re.findall(r"def\s+([a-z_][a-z0-9_]*)", text)
+        if not (d.startswith("__") and d.endswith("__"))
+    ]
     seen: list[str] = []
-    for ident in flags + defs + names:
+    for ident in flags + defs:
         if ident not in seen:
             seen.append(ident)
     return seen[:6]
@@ -146,18 +154,27 @@ def llm_judge(ideas: list[dict[str, Any]]) -> dict[str, str]:
     prompt = f"""You are reviewing proposed NEW features for the Python \
 library click (version {config.BASE_TAG}). For EACH idea decide KEEP or DROP.
 
-DROP an idea if ANY is true:
+DROP an idea only if ANY is clearly true:
 - It duplicates another idea in the list in BEHAVIOUR (not just wording).
-- It already exists in modern click (e.g. shell completion, env var support, \
-prompts, help formatting, context settings, exit codes already cover it).
+- It already exists in modern click. For this reason you MUST name the exact \
+existing click API (class, function, or parameter) that provides the same \
+capability, e.g. "click.Option(envvar=...)" or "click.Choice(case_sensitive=...)". \
+Generic areas like "help formatting exists" are NOT enough — the specific \
+proposed capability must already be covered. Note that click has NO built-in \
+option grouping in help output (that is the third-party click-option-group), \
+no regex/IP parameter types, no option deprecation warnings, and no command \
+aliases.
 - It is really a bug fix, or needs network/credentials.
+
+When the proposed capability is a genuinely new public API or new observable \
+behaviour not covered by an existing one you can name, KEEP it.
 
 Ideas:
 {compact}
 
 Return a JSON object mapping every idea id to either the string "KEEP" or a \
-short drop reason starting with "DROP:". When unsure whether it exists \
-upstream, DROP it."""
+short drop reason starting with "DROP:" (including the exact existing API for \
+exists-upstream drops). When unsure whether it exists upstream, DROP it."""
     schema = {
         "type": "OBJECT",
         "properties": {i["id"]: {"type": "STRING"} for i in ideas},

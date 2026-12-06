@@ -10,13 +10,13 @@ LICENSE = "BSD-3-Clause"
 
 # --- LLM ---
 LLM_PROVIDER = "gemini"
-LLM_MODEL = "gemini-2.0-flash"
+LLM_MODEL = "gemini-3.5-flash"
 LLM_API_KEY_ENV = "GEMINI_API_KEY"
 LLM_TEMPERATURE = 0.2
 
 # --- Pipeline ---
 TASK_COUNT = 5
-IDEATION_COUNT = 10
+IDEATION_COUNT = 14
 MAX_TASK_RETRIES = 3
 MUTANTS_PER_TASK = 4
 

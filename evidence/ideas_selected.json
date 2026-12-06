@@ -1,0 +1,109 @@
+[
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "selected for category 'command groups/chaining' diversity",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "behaviours_to_test": [
+      "Invoking CLI with subcommand alias resolves and executes target subcommand callback correctly.",
+      "Aliases are displayed in group help text next to target subcommands or under an alias summary.",
+      "Group.get_command resolves defined alias string to target Command instance."
+    ],
+    "category": "command groups/chaining",
+    "difficulty": "medium",
+    "estimated_changed_lines": 80,
+    "id": "command-group-aliases",
+    "public_api_change": "aliases parameter added to click.Group and click.group: aliases: dict[str, str] | None = None; method Group.add_alias(alias: str, command_name: str)",
+    "summary": "Add subcommand alias mapping support to Group commands, allowing subcommands to be registered under alternate names or short aliases without creating duplicate Command instances.",
+    "title": "Add Subcommand Alias Support to Group Commands"
+  },
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "selected for category 'help-text formatting' diversity",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/formatting.py"
+    ],
+    "behaviours_to_test": [
+      "Subcommands assigned to custom sections render under their respective section headers in help output.",
+      "Subcommands not assigned to any custom section render under default Commands section header.",
+      "Help text layout formats section headers and subcommand descriptions cleanly with correct indentation."
+    ],
+    "category": "help-text formatting",
+    "difficulty": "medium",
+    "estimated_changed_lines": 85,
+    "id": "command-group-sections",
+    "public_api_change": "sections parameter added to click.Group and click.group: sections: dict[str, list[str]] | None = None; section parameter added to Group.add_command(cmd, name=None, section=None)",
+    "summary": "Add section header formatting support to Group commands to categorize subcommands in help text output. Subcommands can be assigned to sections, which are rendered in distinct titled blocks in help messages.",
+    "title": "Add Categorized Help Sections for Command Groups"
+  },
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "selected for category 'context/config handling' diversity",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "behaviours_to_test": [
+      "Option default values are overridden by key-value pairs specified in specified env_file path.",
+      "Explicit command line options take precedence over values loaded from env_file.",
+      "Specifying non-existent env_file path raises FileError."
+    ],
+    "category": "context/config handling",
+    "difficulty": "medium",
+    "estimated_changed_lines": 90,
+    "id": "context-env-file-loader",
+    "public_api_change": "env_file parameter added to click.Context, click.Command, click.command, click.group: env_file: str | Path | None = None",
+    "summary": "Add env_file parameter to Context and Command decorators to automatically parse key-value configuration files prior to option and argument parsing.",
+    "title": "Add Context Environment Key-Value File Auto-Loader"
+  },
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "selected for category 'error/exit-code behaviour' diversity",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/exceptions.py"
+    ],
+    "behaviours_to_test": [
+      "Command callback raising registered exception type results in exit code specified in exit_code_map.",
+      "Command callback raising unmapped exception preserves standard Click error handling and exit codes.",
+      "Subclass exception types resolve to exact exception mapping first before falling back to parent exception class mapping."
+    ],
+    "category": "error/exit-code behaviour",
+    "difficulty": "medium",
+    "estimated_changed_lines": 75,
+    "id": "context-exit-code-map",
+    "public_api_change": "exit_code_map parameter added to click.Context, click.Command, click.command, click.group: exit_code_map: dict[type[BaseException], int] | None = None",
+    "summary": "Allow defining an exit_code_map on Context or Command to map specific custom exception types to non-zero exit codes when unhandled exceptions escape command callbacks.",
+    "title": "Add Exception Exit Code Mapping Support to Context"
+  },
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "selected for category 'option/argument handling' diversity",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "behaviours_to_test": [
+      "Providing a deprecated option on CLI outputs deprecation notice to stderr or context error output stream.",
+      "Help text for deprecated options appends standard [deprecated] indicator or custom deprecation warning message.",
+      "Passing deprecated=False exhibits standard option processing without deprecation notices."
+    ],
+    "category": "option/argument handling",
+    "difficulty": "medium",
+    "estimated_changed_lines": 65,
+    "id": "deprecated-option-flag",
+    "public_api_change": "deprecated parameter added to click.option, click.argument, click.Option, and click.Argument: deprecated: bool | str = False",
+    "summary": "Add a deprecated flag to options and arguments to mark parameters as deprecated. Parsing a deprecated parameter outputs a warning message to stderr and automatically appends a deprecation tag to help text.",
+    "title": "Add Deprecation Warning Flag to Options and Arguments"
+  }
+]

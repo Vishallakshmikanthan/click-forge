@@ -1,0 +1,188 @@
+[
+  {
+    "_drop_reason": "DROP: Already exists via click.Context(max_content_width=...) and click.HelpFormatter(max_content_width=...).",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/formatting.py"
+    ],
+    "behaviours_to_test": [
+      "When terminal width exceeds max_content_width, help wrapper restricts line width to max_content_width.",
+      "When terminal width is smaller than max_content_width, actual detected terminal width is respected.",
+      "Child contexts inherit max_content_width setting from parent context unless explicitly overridden."
+    ],
+    "category": "help-text formatting",
+    "difficulty": "easy",
+    "estimated_changed_lines": 50,
+    "id": "max-content-width-formatting",
+    "public_api_change": "max_content_width parameter added to click.Context and click.HelpFormatter: max_content_width: int | None = None",
+    "summary": "Add max_content_width setting to Context and HelpFormatter to hard-cap the maximum column width used for wrapping text regardless of terminal width. Ensures consistent and readable help output across large terminal windows.",
+    "title": "Add Max Content Width Support to Help Formatting"
+  },
+  {
+    "_drop_reason": "DROP: Already exists via click.Context.default_map, which automatically passes sub-dictionaries matching child command names to child contexts.",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/core.py"
+    ],
+    "behaviours_to_test": [
+      "Parent context default_map with nested subcommand key propagates default values to child subcommand context.",
+      "Child context explicitly supplied default_map overrides inherited values from parent context.",
+      "Setting inherit_default_map=False prevents automatic propagation of parent default_map to child context."
+    ],
+    "category": "context/config handling",
+    "difficulty": "medium",
+    "estimated_changed_lines": 65,
+    "id": "hierarchical-default-map-inheritance",
+    "public_api_change": "inherit_default_map parameter added to click.Context, click.Command, click.Group: inherit_default_map: bool = True",
+    "summary": "Enable child Context instances in nested command trees to automatically inherit default_map values from parent contexts under sub-dictionaries matching child command names.",
+    "title": "Enable Automatic Default Map Inheritance for Child Contexts"
+  },
+  {
+    "_drop_reason": "DROP: Already exists via click.confirm(..., abort=True).",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/termui.py",
+      "src/click/__init__.py"
+    ],
+    "behaviours_to_test": [
+      "User entering affirmative response ('y' or 'yes') completes function execution without raising exception.",
+      "User entering negative response ('n' or 'no') raises click.Abort exception with optional custom error message echoed.",
+      "Default value boolean is respected when user enters empty input."
+    ],
+    "category": "prompts/terminal UI helpers",
+    "difficulty": "easy",
+    "estimated_changed_lines": 35,
+    "id": "confirm-or-abort-helper",
+    "public_api_change": "def confirm_or_abort(text: str, default: bool = False, abort_message: str | None = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False) -> None",
+    "summary": "Add a confirm_or_abort prompt helper function that prompts for user confirmation and automatically raises Abort with an optional custom message if the user declines.",
+    "title": "Add confirm_or_abort Terminal UI Prompt Helper"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "behaviours_to_test": [
+      "Valid CLI input string matching the regex returns the converted string or extracted regex match group.",
+      "Invalid CLI input failing regex match raises click.BadParameter with custom error message.",
+      "Specifying match_group returns only that designated capturing group from the regex match object."
+    ],
+    "category": "parameter types/validation",
+    "difficulty": "easy",
+    "estimated_changed_lines": 45,
+    "id": "regex-param-type",
+    "public_api_change": "class Regex(click.ParamType): def __init__(self, pattern: str | re.Pattern, flags: int = 0, match_group: int | str | None = None)",
+    "summary": "Introduce a Regex parameter type that validates option or argument values against a regular expression pattern. It can return the matched string or extract a specific regex match group, raising BadParameter when validation fails.",
+    "title": "Add Regex Parameter Type for Regular Expression Validation"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "behaviours_to_test": [
+      "Valid IPv4 or IPv6 string converts to ipaddress.IPv4Address or ipaddress.IPv6Address instance.",
+      "Passing an IPv6 address string when ipv4_only=True raises click.BadParameter.",
+      "Malformed IP address input strings raise click.BadParameter with descriptive error."
+    ],
+    "category": "parameter types/validation",
+    "difficulty": "easy",
+    "estimated_changed_lines": 40,
+    "id": "ip-address-param-type",
+    "public_api_change": "class IPAddress(click.ParamType): def __init__(self, ipv4_only: bool = False, ipv6_only: bool = False)",
+    "summary": "Introduce an IPAddress parameter type that parses and validates string arguments as IP addresses using standard library ipaddress. Supports flags to restrict validation to IPv4-only or IPv6-only addresses.",
+    "title": "Add IPAddress Parameter Type for IPv4/IPv6 Validation"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/exceptions.py"
+    ],
+    "behaviours_to_test": [
+      "Providing only one option from a mutually exclusive set passes validation successfully.",
+      "Providing two or more mutually exclusive options on CLI raises click.BadOptionUsage listing conflicting options.",
+      "Default values of non-provided mutually exclusive options do not trigger mutual exclusion errors."
+    ],
+    "category": "option/argument handling",
+    "difficulty": "medium",
+    "estimated_changed_lines": 75,
+    "id": "mutually-exclusive-options",
+    "public_api_change": "mutually_exclusive parameter added to click.option and click.Option: mutually_exclusive: Sequence[str] | None = None",
+    "summary": "Allow defining mutually exclusive options by specifying a list of conflicting option names on an Option instance. If more than one mutually exclusive option is passed on the CLI, Click raises BadOptionUsage.",
+    "title": "Support Mutually Exclusive Option Declarations"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/shell_completion.py"
+    ],
+    "behaviours_to_test": [
+      "CompletionItem correctly stores and exposes group attribute.",
+      "ZshComplete formats completion output incorporating group header descriptions when group attribute is provided.",
+      "Completion items without group attribute render with standard shell completion output format."
+    ],
+    "category": "shell completion",
+    "difficulty": "medium",
+    "estimated_changed_lines": 60,
+    "id": "shell-completion-grouping",
+    "public_api_change": "group parameter added to CompletionItem: CompletionItem(value: str, help: str | None = None, type: str = 'plain', group: str | None = None)",
+    "summary": "Enhance CompletionItem to support an optional group category string. Shell completers format group metadata for shell completion scripts like Zsh and Fish to display categorized completion menus.",
+    "title": "Add Grouping Attribute to Shell Completion Items"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/shell_completion.py"
+    ],
+    "behaviours_to_test": [
+      "Shell completer yields file completion items when complete_files=True and parameter yields no matches.",
+      "When complete_files=False, non-path parameters do not fall back to standard shell file completion.",
+      "Custom completion callbacks take precedence before complete_files fallback is evaluated."
+    ],
+    "category": "shell completion",
+    "difficulty": "medium",
+    "estimated_changed_lines": 70,
+    "id": "option-complete-files",
+    "public_api_change": "complete_files parameter added to click.option, click.argument, click.Option, click.Argument: complete_files: bool = False",
+    "summary": "Add complete_files flag to Option and Argument to signal shell completion generators that standard file path completion should be offered as fallback when custom parameter completions return no results.",
+    "title": "Add File Completion Fallback Flag to Parameters"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "behaviours_to_test": [
+      "When chain_piped=True, return values of chained subcommands are collected in order in ctx.chained_results.",
+      "Subcommands in a chained group receive previous subcommand return value if callback accepts a piped_result parameter.",
+      "Exceptions in subcommand execution halt chain processing and ctx.chained_results reflects results up to failure."
+    ],
+    "category": "command groups/chaining",
+    "difficulty": "hard",
+    "estimated_changed_lines": 110,
+    "id": "chained-command-piped-results",
+    "public_api_change": "chain_piped parameter added to click.Group and click.group: chain_piped: bool = False; Context.chained_results: list[Any]",
+    "summary": "Add chain_piped support to multi-command Group executions when chain=True. Stores subcommand return values in ctx.chained_results and passes previous subcommand outputs to subsequent subcommand callbacks.",
+    "title": "Support Return Value Piping in Chained Command Groups"
+  }
+]
