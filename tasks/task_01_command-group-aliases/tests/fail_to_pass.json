@@ -1,0 +1,5 @@
+[
+  "test_feature.py::test_group_alias_execution",
+  "test_feature.py::test_group_alias_help_display",
+  "test_feature.py::test_group_get_command_and_add_alias"
+]

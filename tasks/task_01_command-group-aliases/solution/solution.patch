@@ -1,0 +1,86 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ebace30 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1722,6 +1722,7 @@ class Group(Command):
+     # Literal[type] isn't valid, so use Type[type]
+ 
+     commands: cabc.MutableMapping[str, Command]
++    aliases: dict[str, str]
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
+@@ -1738,6 +1739,7 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        aliases: dict[str, str] | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+@@ -1749,6 +1751,7 @@ class Group(Command):
+ 
+         #: The registered subcommands by their exported names.
+         self.commands = commands
++        self.aliases = aliases or {}
+ 
+         if no_args_is_help is None:
+             no_args_is_help = not invoke_without_command
+@@ -1810,6 +1813,12 @@ class Group(Command):
+         _check_nested_chain(self, name, cmd, register=True)
+         self.commands[name] = cmd
+ 
++    def add_alias(self, alias: str, command_name: str) -> None:
++        """Registers an alias for an existing command."""
++        if command_name not in self.commands:
++            raise KeyError(f"Command {command_name!r} not found.")
++        self.aliases[alias] = command_name
++
+     @t.overload
+     def command(self, __func: t.Callable[..., t.Any]) -> Command: ...
+ 
+@@ -1960,7 +1969,8 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
+-        return self.commands.get(cmd_name)
++        target = self.aliases.get(cmd_name, cmd_name)
++        return self.commands.get(target)
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+@@ -1988,7 +1998,11 @@ class Group(Command):
+             if cmd.hidden:
+                 continue
+ 
+-            commands.append((subcommand, cmd))
++            aliases = [alias for alias, target in self.aliases.items() if target == subcommand]
++            disp_name = subcommand
++            if aliases:
++                disp_name = f"{subcommand} ({', '.join(aliases)})"
++            commands.append((disp_name, cmd))
+ 
+         # allow for 3 times the default spacing
+         if len(commands):
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..5df1d7d 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -293,6 +293,7 @@ def group(
+ def group(
+     name: str | _AnyCallable | None = None,
+     cls: type[GrpType] | None = None,
++    aliases: dict[str, str] | None = None,
+     **attrs: t.Any,
+ ) -> Group | t.Callable[[_AnyCallable], Group | GrpType]:
+     """Creates a new :class:`Group` with a function as callback.  This
+@@ -305,6 +306,9 @@ def group(
+     if cls is None:
+         cls = t.cast("type[GrpType]", Group)
+ 
++    if aliases is not None:
++        attrs["aliases"] = aliases
++
+     if callable(name):
+         return command(cls=cls, **attrs)(name)
+ 

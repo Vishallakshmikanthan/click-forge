@@ -11,6 +11,7 @@ LICENSE = "BSD-3-Clause"
 # --- LLM ---
 LLM_PROVIDER = "gemini"
 LLM_MODEL = "gemini-3.5-flash"
+LLM_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 LLM_API_KEY_ENV = "GEMINI_API_KEY"
 LLM_TEMPERATURE = 0.2
 

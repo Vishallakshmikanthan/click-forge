@@ -1,0 +1,12 @@
+{
+  "task": "task_01_command-group-aliases",
+  "nop": {
+    "reward": 0.0,
+    "duration_sec": 45.3
+  },
+  "oracle": {
+    "reward": 1.0,
+    "duration_sec": 44.6
+  },
+  "valid": true
+}

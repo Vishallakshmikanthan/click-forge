@@ -52,7 +52,7 @@ def _cache_path(prompt: str, schema: dict[str, Any] | None) -> Path:
     return config.CACHE_DIR / f"{digest}.json"
 
 
-def _call_api(prompt: str, schema: dict[str, Any] | None) -> str:
+def _call_api(prompt: str, schema: dict[str, Any] | None, model: str) -> str:
     """Single Gemini generateContent call; returns the raw text part."""
     generation_config: dict[str, Any] = {
         "temperature": config.LLM_TEMPERATURE,
@@ -65,7 +65,7 @@ def _call_api(prompt: str, schema: dict[str, Any] | None) -> str:
         "generationConfig": generation_config,
     }
     resp = requests.post(
-        _API_URL.format(model=config.LLM_MODEL),
+        _API_URL.format(model=model),
         params={"key": _api_key()},
         json=body,
         timeout=_TIMEOUT_S,
@@ -86,15 +86,17 @@ def complete_json(prompt: str, schema: dict[str, Any] | None = None) -> Any:
     if cache.exists():
         return json.loads(cache.read_text(encoding="utf-8"))
 
+    models = [config.LLM_MODEL, config.LLM_FALLBACK_MODEL]
     last_error: Exception | None = None
-    for attempt in range(1, _MAX_ATTEMPTS + 1):
-        try:
-            text = _call_api(prompt, schema)
-            parsed = json.loads(text)
-            cache.write_text(json.dumps(parsed, indent=2), encoding="utf-8")
-            return parsed
-        except (LLMError, json.JSONDecodeError, requests.RequestException) as exc:
-            last_error = exc
-            if attempt < _MAX_ATTEMPTS:
-                time.sleep(2**attempt)
-    raise LLMError(f"LLM failed after {_MAX_ATTEMPTS} attempts: {last_error}")
+    for model in models:
+        for attempt in range(1, _MAX_ATTEMPTS + 1):
+            try:
+                text = _call_api(prompt, schema, model)
+                parsed = json.loads(text)
+                cache.write_text(json.dumps(parsed, indent=2), encoding="utf-8")
+                return parsed
+            except (LLMError, json.JSONDecodeError, requests.RequestException) as exc:
+                last_error = exc
+                if attempt < _MAX_ATTEMPTS:
+                    time.sleep(5 * attempt)
+    raise LLMError(f"LLM failed on {models}: {last_error}")
