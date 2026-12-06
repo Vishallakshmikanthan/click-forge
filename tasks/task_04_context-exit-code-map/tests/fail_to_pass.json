@@ -1,0 +1,6 @@
+[
+  "test_feature.py::test_exit_code_map_command_level",
+  "test_feature.py::test_exit_code_map_context_level_and_inheritance",
+  "test_feature.py::test_exit_code_map_subclass_resolution_order",
+  "test_feature.py::test_exit_code_map_unmapped_exception"
+]

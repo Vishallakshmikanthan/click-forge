@@ -1,0 +1,34 @@
+schema_version = "1.4"
+artifacts = ["/app"]
+
+[task]
+name = "clickforge/task_04_context-exit-code-map"
+version = "1.0.0"
+description = "Add Exception Exit Code Mapping Support to Context"
+authors = [{name = "ClickForge"}]
+keywords = ["error/exit-code behaviour", "click", "clickforge"]
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

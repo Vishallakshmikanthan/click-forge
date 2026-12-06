@@ -1,0 +1,111 @@
+[
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "final task 1: original selection, generation+validation succeeded",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "behaviours_to_test": [
+      "Invoking CLI with subcommand alias resolves and executes target subcommand callback correctly.",
+      "Aliases are displayed in group help text next to target subcommands or under an alias summary.",
+      "Group.get_command resolves defined alias string to target Command instance."
+    ],
+    "category": "command groups/chaining",
+    "difficulty": "medium",
+    "estimated_changed_lines": 80,
+    "id": "command-group-aliases",
+    "public_api_change": "aliases parameter added to click.Group and click.group: aliases: dict[str, str] | None = None; method Group.add_alias(alias: str, command_name: str)",
+    "summary": "Add subcommand alias mapping support to Group commands, allowing subcommands to be registered under alternate names or short aliases without creating duplicate Command instances.",
+    "title": "Add Subcommand Alias Support to Group Commands"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "final task 2: replacement after the original pick failed generation 5x",
+    "affected_files": [
+      "src/click/shell_completion.py"
+    ],
+    "behaviours_to_test": [
+      "CompletionItem correctly stores and exposes group attribute.",
+      "ZshComplete formats completion output incorporating group header descriptions when group attribute is provided.",
+      "Completion items without group attribute render with standard shell completion output format."
+    ],
+    "category": "shell completion",
+    "difficulty": "medium",
+    "estimated_changed_lines": 60,
+    "id": "shell-completion-grouping",
+    "public_api_change": "group parameter added to CompletionItem: CompletionItem(value: str, help: str | None = None, type: str = 'plain', group: str | None = None)",
+    "summary": "Enhance CompletionItem to support an optional group category string. Shell completers format group metadata for shell completion scripts like Zsh and Fish to display categorized completion menus.",
+    "title": "Add Grouping Attribute to Shell Completion Items"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "final task 3: replacement after the original pick failed generation 5x",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/exceptions.py"
+    ],
+    "behaviours_to_test": [
+      "Providing only one option from a mutually exclusive set passes validation successfully.",
+      "Providing two or more mutually exclusive options on CLI raises click.BadOptionUsage listing conflicting options.",
+      "Default values of non-provided mutually exclusive options do not trigger mutual exclusion errors."
+    ],
+    "category": "option/argument handling",
+    "difficulty": "medium",
+    "estimated_changed_lines": 75,
+    "id": "mutually-exclusive-options",
+    "public_api_change": "mutually_exclusive parameter added to click.option and click.Option: mutually_exclusive: Sequence[str] | None = None",
+    "summary": "Allow defining mutually exclusive options by specifying a list of conflicting option names on an Option instance. If more than one mutually exclusive option is passed on the CLI, Click raises BadOptionUsage.",
+    "title": "Support Mutually Exclusive Option Declarations"
+  },
+  {
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "final task 4: original selection, generation+validation succeeded",
+    "affected_files": [
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/exceptions.py"
+    ],
+    "behaviours_to_test": [
+      "Command callback raising registered exception type results in exit code specified in exit_code_map.",
+      "Command callback raising unmapped exception preserves standard Click error handling and exit codes.",
+      "Subclass exception types resolve to exact exception mapping first before falling back to parent exception class mapping."
+    ],
+    "category": "error/exit-code behaviour",
+    "difficulty": "medium",
+    "estimated_changed_lines": 75,
+    "id": "context-exit-code-map",
+    "public_api_change": "exit_code_map parameter added to click.Context, click.Command, click.command, click.group: exit_code_map: dict[type[BaseException], int] | None = None",
+    "summary": "Allow defining an exit_code_map on Context or Command to map specific custom exception types to non-zero exit codes when unhandled exceptions escape command callbacks.",
+    "title": "Add Exception Exit Code Mapping Support to Context"
+  },
+  {
+    "_drop_reason": "not among the 5 most diverse",
+    "_judge": "KEEP",
+    "_keyword_hits": [],
+    "_select_reason": "final task 5: replacement after the original pick failed generation 5x",
+    "affected_files": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "behaviours_to_test": [
+      "Valid CLI input string matching the regex returns the converted string or extracted regex match group.",
+      "Invalid CLI input failing regex match raises click.BadParameter with custom error message.",
+      "Specifying match_group returns only that designated capturing group from the regex match object."
+    ],
+    "category": "parameter types/validation",
+    "difficulty": "easy",
+    "estimated_changed_lines": 45,
+    "id": "regex-param-type",
+    "public_api_change": "class Regex(click.ParamType): def __init__(self, pattern: str | re.Pattern, flags: int = 0, match_group: int | str | None = None)",
+    "summary": "Introduce a Regex parameter type that validates option or argument values against a regular expression pattern. It can return the matched string or extract a specific regex match group, raising BadParameter when validation fails.",
+    "title": "Add Regex Parameter Type for Regular Expression Validation"
+  }
+]

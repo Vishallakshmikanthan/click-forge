@@ -1,0 +1,108 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..16c407e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -341,6 +341,7 @@ class Context:
+     _parameter_source: dict[str, ParameterSource]
+     _param_default_explicit: dict[str, bool]
+     _exit_stack: ExitStack
++    exit_code_map: dict[type[BaseException], int] | None
+ 
+     def __init__(
+         self,
+@@ -360,6 +361,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        exit_code_map: dict[type[BaseException], int] | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +509,11 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if exit_code_map is None and parent is not None:
++            exit_code_map = parent.exit_code_map
++
++        self.exit_code_map = exit_code_map
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -1032,6 +1039,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    exit_code_map: dict[type[BaseException], int] | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1055,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        exit_code_map: dict[type[BaseException], int] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1085,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.exit_code_map = exit_code_map
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1358,6 +1368,9 @@ class Command:
+             if key not in extra:
+                 extra[key] = value
+ 
++        if "exit_code_map" not in extra and self.exit_code_map is not None:
++            extra["exit_code_map"] = self.exit_code_map
++
+         ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+ 
+         with ctx.scope(cleanup=False):
+@@ -1599,6 +1612,27 @@ class Command:
+                     raise
+ 
+                 report, exit_code = e.show, e.exit_code
++            except BaseException as e:
++                if not standalone_mode:
++                    raise
++
++                cur_ctx: Context | None = locals().get("ctx")
++                mapped_code: int | None = None
++                while cur_ctx is not None:
++                    if cur_ctx.exit_code_map is not None:
++                        # Check direct or subclass mappings following method resolution order or standard hierarchy
++                        for exc_type, code in cur_ctx.exit_code_map.items():
++                            if isinstance(e, exc_type):
++                                mapped_code = code
++                                break
++                        if mapped_code is not None:
++                            break
++                    cur_ctx = cur_ctx.parent
++
++                if mapped_code is not None:
++                    exit_code = mapped_code
++                else:
++                    raise
+             except OSError as e:
+                 if e.errno != errno.EPIPE:
+                     raise
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..020cd34 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -245,7 +245,8 @@ def command(
+             if sep and suffix in {"command", "cmd", "group", "grp"}:
+                 cmd_name = cmd_left
+ 
+-        cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
++        exit_code_map = attrs.pop("exit_code_map", None)
++        cmd = cls(name=cmd_name, callback=f, params=params, exit_code_map=exit_code_map, **attrs)
+         cmd.__doc__ = f.__doc__
+         return cmd
+ 

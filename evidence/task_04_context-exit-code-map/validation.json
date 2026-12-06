@@ -1,0 +1,12 @@
+{
+  "task": "task_04_context-exit-code-map",
+  "nop": {
+    "reward": 0.0,
+    "duration_sec": 45.8
+  },
+  "oracle": {
+    "reward": 1.0,
+    "duration_sec": 44.2
+  },
+  "valid": true
+}

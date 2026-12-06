@@ -490,6 +490,11 @@ Rules:
 - Use click.testing.CliRunner for CLI behaviour; plain asserts for API units.
 - Cover EVERY behaviour in behaviours_to_test, plus edge cases (defaults, \
 invalid input, interaction with existing features).
+- CRITICAL: use ONLY the public APIs, function/parameter names and keyword \
+arguments that literally appear in the SOLUTION PATCH below or that already \
+exist in click {config.BASE_TAG}. Do NOT invent parameters, methods or keyword arguments \
+that are not in the patch. If the patch adds `Group(aliases=...)`, test that \
+exact name - not a variant.
 - Deterministic: no network, no time, no randomness.
 - The tests MUST FAIL on the unpatched repo and PASS after the patch.
 - Do not import or reference the solution patch; test public behaviour only.
@@ -512,7 +517,7 @@ def stage_tests(
     idea: dict[str, Any],
     scratch: Path,
     patch: str,
-    max_attempts: int = 3,
+    max_attempts: int = 5,
 ) -> tuple[dict[str, str], list[str], list[str]]:
     """Stage B: tests that fail pre-patch and pass post-patch.
 

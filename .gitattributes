@@ -1,0 +1,4 @@
+# Task packages run inside Linux containers - always keep LF endings.
+tasks/** text eol=lf
+*.sh text eol=lf
+Dockerfile* text eol=lf
